@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Browse Lost &amp; Found — UniFind{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="banner p-6 sm:p-10">
+  <div class="max-w-2xl">
+    <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-300">
+      Campus Lost &amp; Found Registry
+    </span>
+    <h1 class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight">Lost something on campus? Found an item?</h1>
+    <p class="mt-2 text-indigo-100 text-sm sm:text-base">
+      Search reported items across campus or post a notice. Contact details stay protected until ownership or possession is verified.
+    </p>
+  </div>
+
+  <!-- Search & Category Filter -->
+  <form method="get" class="mt-6 grid gap-3 sm:grid-cols-12">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <div class="sm:col-span-6 relative">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search by item name, description, or location..."
+             class="w-full rounded-full bg-white text-slate-900 placeholder-slate-400 pl-5 pr-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400">
+    </div>
+    <div class="sm:col-span-4">
+      <select name="category" class="w-full rounded-full bg-white text-slate-900 px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400">
+        <option value="">All Categories</option>
+        {% for val, label in categories %}
+          <option value="{{ val }}" {% if category == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="sm:col-span-2">
+      <button type="submit" class="btn btn-amber w-full py-3">{% icon 'search' 'w-4 h-4' %} Search</button>
+    </div>
+  </form>
+</section>
+
+<!-- Filter Tabs -->
+<section class="mt-6 flex flex-wrap items-center justify-between gap-3">
+  <div class="flex flex-wrap gap-2">
+    {% include "partials/tab.html" with key="all" label="All Open" count=counts.all %}
+    {% include "partials/tab.html" with key="lost" label="Lost" count=counts.lost %}
+    {% include "partials/tab.html" with key="found" label="Found" count=counts.found %}
+    {% include "partials/tab.html" with key="claimed" label="Reunited" count=counts.claimed %}
+  </div>
+  {% if q or category %}
+    <a href="?tab={{ tab }}" class="text-xs font-bold text-indigo-600 dark:text-amber-400 hover:underline">Clear filters</a>
+  {% endif %}
+</section>
+
+<!-- Items Grid -->
+<section class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+  {% for item in page_obj %}
+    <article class="card overflow-hidden flex flex-col hover:shadow-md transition">
+      <a href="{{ item.get_absolute_url }}" class="block relative h-48 bg-slate-100 dark:bg-slate-800 overflow-hidden">
+        {% if item.image %}
+          <img src="{{ item.image.url }}" alt="{{ item.title }}" class="w-full h-full object-cover {% if item.status == 'CLAIMED' %}grayscale opacity-75{% endif %}">
+        {% else %}
+          <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-50 to-slate-100 dark:from-indigo-950 dark:to-slate-900 text-indigo-300 dark:text-indigo-700">
+            {% item_icon item 'w-16 h-16' %}
+          </div>
+        {% endif %}
+      </a>
+
+      <div class="p-5 flex-1 flex flex-col">
+        <div class="flex flex-wrap gap-1.5">
+          {% include "partials/badges.html" %}
+          <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+            {{ item.get_category_display }}
+          </span>
+        </div>
+
+        <h2 class="mt-2.5 text-lg font-extrabold text-slate-900 dark:text-white line-clamp-1">
+          <a href="{{ item.get_absolute_url }}" class="hover:text-indigo-600 dark:hover:text-amber-400">{{ item.title }}</a>
+        </h2>
+
+        <p class="mt-1 text-sm muted line-clamp-2 flex-1">{{ item.description }}</p>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs muted">
+          <span class="inline-flex items-center gap-1 truncate">{% icon 'map-pin' 'w-3.5 h-3.5 text-indigo-500 shrink-0' %} {{ item.location }}</span>
+          <span class="shrink-0">{{ item.date_occurred|date:"M d" }}</span>
+        </div>
+      </div>
+    </article>
+  {% empty %}
+    <div class="sm:col-span-2 lg:col-span-3 card p-10 text-center">
+      <p class="font-bold text-lg text-slate-900 dark:text-white">No items match your filter</p>
+      <p class="text-sm muted mt-1">Try clearing your search or post a new lost/found report.</p>
+      <a href="{% url 'item_create' %}" class="btn btn-primary mt-4">{% icon 'plus' 'w-4 h-4' %} Post an item</a>
+    </div>
+  {% endfor %}
+</section>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+  <nav class="mt-8 flex items-center justify-center gap-2 text-sm font-bold">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" class="btn btn-outline !py-2">Previous</a>
+    {% endif %}
+    <span class="px-3 muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" class="btn btn-outline !py-2">Next</a>
+    {% endif %}
+  </nav>
+{% endif %}
+{% endblock %}

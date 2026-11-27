@@ -1,0 +1,12 @@
+{% load i18n %}
+<div class="uf-filter-group">
+  <span class="uf-filter-title">{{ title }}:</span>
+  <div class="uf-filter-pills">
+    {% for choice in choices %}
+      <a href="{{ choice.query_string|iriencode }}"
+         class="uf-filter-pill {% if choice.selected %}is-active{% endif %}">
+        {{ choice.display }}
+      </a>
+    {% endfor %}
+  </div>
+</div>

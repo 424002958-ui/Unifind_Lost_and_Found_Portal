@@ -1,0 +1,9 @@
+<a href="?tab={{ key }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if category %}&category={{ category }}{% endif %}"
+   class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition
+   {% if tab == key %}bg-indigo-600 text-white shadow-sm
+   {% else %}bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800{% endif %}">
+  <span>{{ label }}</span>
+  <span class="rounded-full px-2 py-0.5 text-xs {% if tab == key %}bg-white/20 text-white{% else %}bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400{% endif %}">
+    {{ count }}
+  </span>
+</a>

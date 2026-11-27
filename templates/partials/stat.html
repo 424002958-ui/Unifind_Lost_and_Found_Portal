@@ -1,0 +1,8 @@
+<div class="card p-5 border-l-4
+  {% if color == 'indigo' %}border-l-indigo-600
+  {% elif color == 'amber' %}border-l-amber-400
+  {% elif color == 'green' %}border-l-green-500
+  {% else %}border-l-slate-400{% endif %}">
+  <p class="label-xs">{{ label }}</p>
+  <p class="mt-1 text-3xl font-extrabold text-slate-900 dark:text-white">{{ value }}</p>
+</div>

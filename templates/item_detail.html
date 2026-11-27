@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ item.title }} — UniFind{% endblock %}
+
+{% block content %}
+<a href="{% url 'home' %}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 dark:text-amber-400 hover:underline">
+  {% icon 'arrow-left' 'w-4 h-4' %} Back to feed
+</a>
+
+<div class="mt-5 grid gap-6 lg:grid-cols-12 items-start">
+  <!-- Left Column: Item Details -->
+  <div class="lg:col-span-7 card overflow-hidden">
+    <div class="relative bg-slate-100 dark:bg-slate-800 aspect-[16/10] overflow-hidden">
+      {% if item.image %}
+        <img src="{{ item.image.url }}" alt="{{ item.title }}" class="w-full h-full object-cover">
+      {% else %}
+        <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-indigo-50 to-slate-100 dark:from-indigo-950 dark:to-slate-900 text-indigo-300 dark:text-indigo-700">
+          {% item_icon item 'w-20 h-20' %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="p-6 sm:p-8">
+      <div class="flex flex-wrap gap-1.5">
+        {% include "partials/badges.html" %}
+        <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+          {{ item.get_category_display }}
+        </span>
+      </div>
+
+      <h1 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">{{ item.title }}</h1>
+
+      <div class="mt-4 grid gap-3 sm:grid-cols-2 rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-4 text-sm">
+        <div class="flex items-center gap-2.5">
+          {% icon 'map-pin' 'w-4 h-4 text-indigo-600 dark:text-amber-400 shrink-0' %}
+          <div>
+            <p class="label-xs !text-[10px]">Location</p>
+            <p class="font-semibold">{{ item.location }}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          {% icon 'calendar' 'w-4 h-4 text-indigo-600 dark:text-amber-400 shrink-0' %}
+          <div>
+            <p class="label-xs !text-[10px]">Date {{ item.get_item_type_display }}</p>
+            <p class="font-semibold">{{ item.date_occurred|date:"F j, Y" }}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          {% icon 'user' 'w-4 h-4 text-indigo-600 dark:text-amber-400 shrink-0' %}
+          <div>
+            <p class="label-xs !text-[10px]">Posted by</p>
+            <p class="font-semibold">{{ item.posted_by.get_full_name|default:item.posted_by.username }}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          {% icon 'clock' 'w-4 h-4 text-indigo-600 dark:text-amber-400 shrink-0' %}
+          <div>
+            <p class="label-xs !text-[10px]">Reported</p>
+            <p class="font-semibold">{{ item.created_at|timesince }} ago</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        <h2 class="label-xs">Description</h2>
+        <p class="mt-2 text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">{{ item.description }}</p>
+      </div>
+
+      {% if is_owner or user.is_staff %}
+        <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2">
+          <a href="{% url 'item_edit' item.pk %}" class="btn btn-outline !py-2">
+            {% icon 'pencil' 'w-4 h-4' %} Edit post
+          </a>
+          {% if item.is_open %}
+            <form method="post" action="{% url 'item_resolve' item.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary !py-2">
+                {% icon 'check' 'w-4 h-4' %} Mark as reunited
+              </button>
+            </form>
+          {% endif %}
+          <form method="post" action="{% url 'item_delete' item.pk %}" onsubmit="return confirm('Delete this post permanently?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger !py-2">
+              {% icon 'trash' 'w-4 h-4' %} Delete
+            </button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Right Column: Verification & Claim / Found Workflow -->
+  <div class="lg:col-span-5 space-y-5">
+    {% if is_owner %}
+      <div class="card p-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">
+            {% if item.item_type == 'LOST' %}Found reports{% else %}Claim requests{% endif %}
+          </h2>
+          <span class="rounded-full bg-indigo-50 dark:bg-indigo-950 px-2.5 py-0.5 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+            {{ claims|length }}
+          </span>
+        </div>
+        <p class="text-xs muted mt-1">
+          {% if item.item_type == 'LOST' %}
+            Review messages from students who found your item before sharing your contact.
+          {% else %}
+            Verify ownership proof before approving a claim and sharing your contact.
+          {% endif %}
+        </p>
+
+        <div class="mt-4 space-y-3">
+          {% for c in claims %}
+            <div class="rounded-2xl border p-4
+              {% if c.status == 'APPROVED' %}border-green-200 dark:border-green-900 bg-green-50/50 dark:bg-green-950/20
+              {% elif c.status == 'REJECTED' %}border-slate-200 dark:border-slate-800 opacity-60
+              {% else %}border-amber-200 dark:border-amber-900 bg-amber-50/40 dark:bg-amber-950/20{% endif %}">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-bold text-sm text-slate-900 dark:text-white">{{ c.claimant.get_full_name|default:c.claimant.username }}</p>
+                  <p class="text-xs muted">{{ c.submitted_at|timesince }} ago</p>
+                </div>
+                <span class="rounded-full px-2.5 py-0.5 text-xs font-bold
+                  {% if c.status == 'APPROVED' %}bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300
+                  {% elif c.status == 'REJECTED' %}bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400
+                  {% else %}bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300{% endif %}">
+                  {{ c.get_status_display }}
+                </span>
+              </div>
+
+              <div class="mt-3 rounded-xl bg-white dark:bg-slate-900 p-3 border border-slate-100 dark:border-slate-800">
+                <p class="label-xs !text-[10px]">
+                  {% if item.item_type == 'LOST' %}Finder's details{% else %}Proof of ownership{% endif %}
+                </p>
+                <p class="text-sm mt-1 text-slate-800 dark:text-slate-200">{{ c.verification_answer }}</p>
+                {% if c.message %}
+                  <p class="text-xs muted mt-2 pt-2 border-t border-slate-100 dark:border-slate-800">{{ c.message }}</p>
+                {% endif %}
+              </div>
+
+              {% if c.status == 'APPROVED' %}
+                <div class="mt-3 rounded-xl bg-green-100/70 dark:bg-green-950/60 px-3 py-2 text-xs text-green-900 dark:text-green-200">
+                  <span class="font-bold">Contact:</span> {{ c.claimant.profile.contact|default:"No contact listed" }}
+                </div>
+              {% elif c.status == 'PENDING' and item.is_open %}
+                <div class="mt-3 flex gap-2">
+                  <form method="post" action="{% url 'claim_decision' c.pk 'approve' %}" class="flex-1">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary w-full !py-2 text-xs">
+                      {% icon 'check' 'w-3.5 h-3.5' %}
+                      {% if item.item_type == 'LOST' %}Confirm &amp; share contact{% else %}Approve &amp; share contact{% endif %}
+                    </button>
+                  </form>
+                  <form method="post" action="{% url 'claim_decision' c.pk 'reject' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline !py-2 !px-3 text-xs" title="Decline">
+                      {% icon 'x' 'w-3.5 h-3.5' %}
+                    </button>
+                  </form>
+                </div>
+              {% endif %}
+            </div>
+          {% empty %}
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 p-6 text-center text-sm muted">
+              {% if item.item_type == 'LOST' %}
+                No one has reported finding this item yet.
+              {% else %}
+                No one has submitted a claim yet.
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+    {% elif not item.is_open %}
+      <div class="card p-6 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-600 dark:text-slate-300">
+          {% icon 'check-circle' 'w-6 h-6' %}
+        </div>
+        <h2 class="mt-3 font-extrabold text-lg text-slate-900 dark:text-white">This item has been reunited</h2>
+        <p class="text-sm muted mt-1">Reports and claims are closed for this post.</p>
+      </div>
+
+    {% elif not user.is_authenticated %}
+      <div class="card p-6 text-center">
+        <h2 class="font-extrabold text-lg text-slate-900 dark:text-white">
+          {% if item.item_type == 'LOST' %}Did you find this item?{% else %}Is this your item?{% endif %}
+        </h2>
+        <p class="text-sm muted mt-1">
+          {% if item.item_type == 'LOST' %}
+            Log in with your Student ID to notify the owner.
+          {% else %}
+            Log in with your Student ID to submit a claim with proof of ownership.
+          {% endif %}
+        </p>
+        <div class="mt-4 flex justify-center gap-2">
+          <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary">Log in</a>
+          <a href="{% url 'register' %}" class="btn btn-outline">Register</a>
+        </div>
+      </div>
+
+    {% elif user_claim %}
+      <div class="card p-6">
+        <div class="flex items-center justify-between">
+          <h2 class="font-extrabold text-lg text-slate-900 dark:text-white">
+            {% if item.item_type == 'LOST' %}Your found report{% else %}Your claim request{% endif %}
+          </h2>
+          <span class="rounded-full px-3 py-1 text-xs font-bold
+            {% if user_claim.status == 'APPROVED' %}bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300
+            {% elif user_claim.status == 'REJECTED' %}bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300
+            {% else %}bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300{% endif %}">
+            {{ user_claim.get_status_display }}
+          </span>
+        </div>
+
+        <div class="mt-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-4 text-sm">
+          <p class="label-xs !text-[10px]">Your message</p>
+          <p class="mt-1 font-medium text-slate-800 dark:text-slate-200">{{ user_claim.verification_answer }}</p>
+        </div>
+
+        {% if user_claim.status == 'APPROVED' %}
+          <div class="mt-4 rounded-2xl bg-green-50 dark:bg-green-950/50 border border-green-200 dark:border-green-900 p-4 text-sm">
+            <p class="font-bold text-green-900 dark:text-green-200">
+              {% if item.item_type == 'LOST' %}Confirmed! Reach the owner at:{% else %}Claim approved! Contact the finder:{% endif %}
+            </p>
+            <p class="mt-1 font-extrabold text-green-800 dark:text-green-300 text-base">{{ poster_contact|default:"Contact via campus admin" }}</p>
+          </div>
+        {% elif user_claim.status == 'PENDING' %}
+          <p class="mt-4 text-xs muted">
+            {% if item.item_type == 'LOST' %}
+              Waiting for the owner to confirm your message. Once confirmed, their contact info will appear here.
+            {% else %}
+              Waiting for the finder to review your proof. Once approved, their contact info will appear here.
+            {% endif %}
+          </p>
+        {% endif %}
+      </div>
+
+    {% else %}
+      <div class="card p-6">
+        <div class="flex items-center gap-2 text-indigo-600 dark:text-amber-400">
+          {% if item.item_type == 'LOST' %}
+            {% icon 'check-circle' 'w-5 h-5 text-green-600 dark:text-green-400' %}
+            <h2 class="font-extrabold text-lg text-slate-900 dark:text-white">I found this item</h2>
+          {% else %}
+            {% icon 'help' 'w-5 h-5' %}
+            <h2 class="font-extrabold text-lg text-slate-900 dark:text-white">Claim this item</h2>
+          {% endif %}
+        </div>
+        <p class="text-xs muted mt-1">
+          {% if item.item_type == 'LOST' %}
+            Let the owner know where you found it so they can confirm and share their contact details.
+          {% else %}
+            Describe something only the true owner would know (contents, wallpaper, engraving, or serial number).
+          {% endif %}
+        </p>
+
+        <form method="post" class="mt-4 space-y-4">
+          {% csrf_token %}
+          {% include "partials/form_fields.html" with form=claim_form %}
+          <button type="submit" class="btn btn-primary w-full py-3">
+            {% if item.item_type == 'LOST' %}Notify owner I found it{% else %}Submit claim request{% endif %}
+          </button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

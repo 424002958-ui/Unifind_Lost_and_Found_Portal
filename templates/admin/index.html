@@ -1,0 +1,210 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}Staff Operations Center — UniFind{% endblock %}
+{% block content_title %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div class="uf-admin-wrap">
+
+  <!-- Greeting Header -->
+  <div class="uf-header-row">
+    <div>
+      <h1 class="uf-main-title">Staff Operations Center — Welcome, Admin</h1>
+      <p class="uf-main-sub">Verify student ownership claims, moderate campus reports, and manage user accounts.</p>
+    </div>
+    <span class="uf-date-badge">{% now "l, F j, Y" %}</span>
+  </div>
+
+  <!-- 5 Colored Top-Border KPI Cards -->
+  <div class="uf-kpi-grid">
+    <a href="{% url 'admin:portal_item_changelist' %}?item_type__exact=LOST&status__exact=OPEN" class="uf-kpi-card uf-border-red">
+      <span class="uf-kpi-label">OPEN LOST</span>
+      <span class="uf-kpi-num">{{ lost_count }}</span>
+    </a>
+
+    <a href="{% url 'admin:portal_item_changelist' %}?item_type__exact=FOUND&status__exact=OPEN" class="uf-kpi-card uf-border-green">
+      <span class="uf-kpi-label">OPEN FOUND</span>
+      <span class="uf-kpi-num">{{ found_count }}</span>
+    </a>
+
+    <a href="{% url 'admin:portal_claimrequest_changelist' %}?status__exact=PENDING" class="uf-kpi-card uf-border-amber">
+      <span class="uf-kpi-label">PENDING CLAIMS</span>
+      <span class="uf-kpi-num">{{ pending_count }}</span>
+    </a>
+
+    <a href="{% url 'admin:portal_item_changelist' %}?status__exact=CLAIMED" class="uf-kpi-card uf-border-sky">
+      <span class="uf-kpi-label">REUNITED</span>
+      <span class="uf-kpi-num">{{ reunited_count }}</span>
+    </a>
+
+    <a href="{% url 'admin:portal_studentprofile_changelist' %}" class="uf-kpi-card uf-border-indigo">
+      <span class="uf-kpi-label">STUDENTS</span>
+      <span class="uf-kpi-num">{{ student_count }}</span>
+    </a>
+  </div>
+
+  <!-- Main 2-Column Split: Left Moderation Feed + Right Management Modules -->
+  <div class="uf-split-grid">
+
+    <!-- Left Column (65%): Pending Claims Queue + Recent Campus Items -->
+    <div class="uf-left-col">
+
+      <!-- Pending Claims Queue -->
+      <section class="uf-card">
+        <div class="uf-card-header">
+          <h2>Pending Claims Queue</h2>
+          {% if pending_claims %}
+            <span class="uf-badge-amber">{{ pending_count }} awaiting review</span>
+          {% endif %}
+        </div>
+
+        {% if pending_claims %}
+          <div class="uf-queue-stack">
+            {% for c in pending_claims %}
+              <div class="uf-queue-row">
+                <div class="uf-queue-body">
+                  <div class="uf-queue-top">
+                    <a href="{% url 'admin:portal_claimrequest_change' c.pk %}" class="uf-queue-item-link">{{ c.item.title }}</a>
+                    <span class="uf-pill {% if c.item.item_type == 'LOST' %}uf-pill-red{% else %}uf-pill-green{% endif %}">
+                      {{ c.item.get_item_type_display }}
+                    </span>
+                  </div>
+                  <p class="uf-queue-meta">
+                    Submitted by <strong>{{ c.claimant.get_full_name|default:c.claimant.username|title }}</strong>
+                    &bull; {{ c.submitted_at|timesince }} ago
+                  </p>
+                  <p class="uf-queue-answer">"{{ c.verification_answer|truncatechars:120 }}"</p>
+                </div>
+
+                <div class="uf-queue-btns">
+                  <form method="post" action="{% url 'claim_decision' c.pk 'approve' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="/admin/">
+                    <button type="submit" class="uf-btn-primary">Approve</button>
+                  </form>
+                  <form method="post" action="{% url 'claim_decision' c.pk 'reject' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="/admin/">
+                    <button type="submit" class="uf-btn-ghost">Decline</button>
+                  </form>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="uf-empty-banner">
+            No pending claims waiting in the queue.
+          </div>
+        {% endif %}
+      </section>
+
+      <!-- Recent Campus Items Table -->
+      <section class="uf-card">
+        <div class="uf-card-header">
+          <h2>Recent Campus Items</h2>
+          <a href="{% url 'admin:portal_item_changelist' %}" class="uf-text-link">View all &rarr;</a>
+        </div>
+
+        <div class="uf-table-wrap">
+          <table class="uf-table">
+            <thead>
+              <tr>
+                <th>Item Name</th>
+                <th>Type</th>
+                <th>Location</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in latest_items %}
+                <tr>
+                  <td>
+                    <a href="{% url 'admin:portal_item_change' item.pk %}" class="uf-row-link">{{ item.title }}</a>
+                  </td>
+                  <td>
+                    <span class="uf-pill {% if item.item_type == 'LOST' %}uf-pill-red{% else %}uf-pill-green{% endif %}">
+                      {{ item.get_item_type_display }}
+                    </span>
+                  </td>
+                  <td>{{ item.location }}</td>
+                  <td>
+                    <span class="uf-pill {% if item.status == 'CLAIMED' %}uf-pill-slate{% else %}uf-pill-amber{% endif %}">
+                      {% if item.status == 'CLAIMED' %}Reunited{% else %}Open{% endif %}
+                    </span>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="4" class="uf-empty-td">No campus items reported yet.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Right Column (35%): Management Modules -->
+    <aside class="uf-right-col">
+      <section class="uf-card">
+        <div class="uf-card-header">
+          <h2>Management Modules</h2>
+        </div>
+
+        <div class="uf-module-stack">
+
+          <!-- Items Module -->
+          <div class="uf-module-box">
+            <div class="uf-module-text">
+              <h3>Items</h3>
+              <p>{{ total_items_count }} total reported items</p>
+              <span class="uf-status-line">Open: <span class="uf-tag-soft-green">{{ open_items_count }} active</span></span>
+            </div>
+            <a href="{% url 'admin:portal_item_changelist' %}" class="uf-btn-navy">Manage</a>
+          </div>
+
+          <!-- Claims Module -->
+          <div class="uf-module-box">
+            <div class="uf-module-text">
+              <h3>Claims</h3>
+              <p>{{ total_claims_count }} ownership &amp; found claims</p>
+              <span class="uf-status-line">Queue: <span class="uf-tag-soft-amber">{{ pending_count }} pending</span></span>
+            </div>
+            <a href="{% url 'admin:portal_claimrequest_changelist' %}" class="uf-btn-navy">Manage</a>
+          </div>
+
+          <!-- Students Module -->
+          <div class="uf-module-box">
+            <div class="uf-module-text">
+              <h3>Students</h3>
+              <p>{{ student_count }} verified student profiles</p>
+              <span class="uf-status-line">Directory: <span class="uf-tag-soft-indigo">Active</span></span>
+            </div>
+            <a href="{% url 'admin:portal_studentprofile_changelist' %}" class="uf-btn-navy">Manage</a>
+          </div>
+
+          <!-- Users & Groups Module -->
+          <div class="uf-module-box">
+            <div class="uf-module-text">
+              <h3>Users &amp; Groups</h3>
+              <p>{{ user_count }} accounts &bull; {{ group_count }} role groups</p>
+              <div class="uf-sub-links">
+                <a href="{% url 'admin:auth_user_changelist' %}">All Users</a>
+                <span>&bull;</span>
+                <a href="{% url 'admin:auth_group_changelist' %}">Permissions</a>
+              </div>
+            </div>
+            <a href="{% url 'admin:auth_user_changelist' %}" class="uf-btn-navy">Manage</a>
+          </div>
+
+        </div>
+      </section>
+    </aside>
+
+  </div>
+
+</div>
+{% endblock %}

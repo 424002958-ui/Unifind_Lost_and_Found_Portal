@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Create Account — UniFind{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+  <div class="auth-shell card overflow-hidden grid md:grid-cols-12 shadow-lg">
+
+    <!-- Left Showcase Panel ("How it works" under "Join the campus lost & found network") -->
+    <div class="auth-aside md:col-span-5 bg-indigo-50/70 dark:bg-slate-900/80 p-7 sm:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800">
+      <div>
+        <div class="flex items-center gap-2.5 mb-5">
+          <img src="{% static 'img/unifind-logo.svg' %}" alt="UniFind" class="w-8 h-8 rounded-lg">
+          <span class="text-lg font-extrabold tracking-tight text-indigo-950 dark:text-white">Uni<span class="text-amber-500">Find</span></span>
+        </div>
+
+        <h2 class="text-lg font-extrabold text-slate-900 dark:text-white leading-snug">
+          Join the campus lost &amp; found network
+        </h2>
+        <p class="text-xs muted mt-1.5 mb-6">
+          One verified student account lets you report lost items, list found belongings, and verify ownership safely.
+        </p>
+
+        <h3 class="text-sm font-bold text-indigo-700 dark:text-indigo-400 mb-4">
+          How it works
+        </h3>
+
+        <div class="space-y-4">
+          <!-- Step 1 -->
+          <div class="flex items-center gap-3.5">
+            <span class="w-8 h-8 rounded-full bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-xs">
+              1
+            </span>
+            <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              Post an item
+            </span>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="flex items-center gap-3.5">
+            <span class="w-8 h-8 rounded-full bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 shadow-xs">
+              2
+            </span>
+            <span class="text-sm font-semibold text-slate-700 dark:text-slate-200 leading-snug">
+              Answer the question
+            </span>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="flex items-center gap-3.5">
+            <span class="w-8 h-8 rounded-full bg-amber-400 text-indigo-950 text-xs font-extrabold flex items-center justify-center shrink-0 shadow-xs">
+              3
+            </span>
+            <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              Get it back
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-xs muted mt-8">Verified campus recovery with protected contact sharing.</p>
+    </div>
+
+    <!-- Right Form Panel -->
+    <div class="md:col-span-7 p-7 sm:p-9">
+      <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Create your UniFind account</h1>
+      <p class="text-sm muted mt-1">Register with your official Student ID to report or claim campus items.</p>
+
+      <form method="post" class="mt-5 space-y-4">
+        {% csrf_token %}
+
+        {% if form.errors %}
+          <div class="rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 px-3.5 py-2.5 text-xs font-semibold text-red-700 dark:text-red-300 space-y-1">
+            {% for field in form %}
+              {% for error in field.errors %}
+                <p>{{ field.label }}: {{ error }}</p>
+              {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+              <p>{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="grid sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="{{ form.first_name.id_for_label }}" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">First name</label>
+            {{ form.first_name }}
+          </div>
+          <div>
+            <label for="{{ form.last_name.id_for_label }}" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">Last name</label>
+            {{ form.last_name }}
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="{{ form.student_id.id_for_label }}" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">Student ID</label>
+            {{ form.student_id }}
+          </div>
+          <div>
+            <label for="{{ form.contact.id_for_label }}" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">Contact Info</label>
+            {{ form.contact }}
+          </div>
+        </div>
+
+        <!-- Password & Confirm Password with Eye Toggles -->
+        <div class="grid sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="{{ form.password1.id_for_label }}" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">Password</label>
+            <div class="relative">
+              {{ form.password1 }}
+              <button type="button" onclick="togglePasswordVisibility('{{ form.password1.id_for_label }}', this)"
+                      aria-label="Toggle password visibility"
+                      class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer">
+                <svg class="eye-open w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <svg class="eye-closed w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="{{ form.password2.id_for_label }}" class="block text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-1.5">Confirm password</label>
+            <div class="relative">
+              {{ form.password2 }}
+              <button type="button" onclick="togglePasswordVisibility('{{ form.password2.id_for_label }}', this)"
+                      aria-label="Toggle password visibility"
+                      class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer">
+                <svg class="eye-open w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <svg class="eye-closed w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-[11px] muted">Use at least 8 characters with letters and numbers (avoid common passwords).</p>
+
+        <button type="submit" class="btn btn-primary w-full !py-3 hover:bg-indigo-700 transition-colors">Create account</button>
+      </form>
+
+      <p class="text-center text-xs muted mt-5">
+        Already have an account? <a href="{% url 'login' %}" class="font-extrabold text-indigo-600 dark:text-amber-400 hover:text-indigo-800 dark:hover:text-amber-300 hover:underline transition-colors">Log in</a>
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function togglePasswordVisibility(inputId, btn) {
+    var field = document.getElementById(inputId);
+    if (!field) return;
+    var isHidden = field.type === 'password';
+    field.type = isHidden ? 'text' : 'password';
+    btn.querySelector('.eye-open').classList.toggle('hidden', isHidden);
+    btn.querySelector('.eye-closed').classList.toggle('hidden', !isHidden);
+  }
+</script>
+{% endblock %}

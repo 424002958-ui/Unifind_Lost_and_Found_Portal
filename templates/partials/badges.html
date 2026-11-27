@@ -1,0 +1,9 @@
+{% if item.item_type == 'LOST' %}
+  <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300">LOST</span>
+{% else %}
+  <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300">FOUND</span>
+{% endif %}
+
+{% if item.status == 'CLAIMED' %}
+  <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">RESOLVED</span>
+{% endif %}

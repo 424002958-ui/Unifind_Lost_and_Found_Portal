@@ -1,0 +1,68 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | UniFind Staff{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/unifind_admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name">
+    <a href="{% url 'admin:index' %}" class="uf-brand-link">
+      <img src="{% static 'img/unifind-logo.svg' %}" alt="UniFind Logo" class="uf-brand-logo">
+      <span class="uf-brand-title">Uni<span class="uf-gold">Find</span> <span class="uf-staff-label">Staff</span></span>
+    </a>
+  </div>
+{% endblock %}
+
+{% block usertools %}
+  {% if has_permission %}
+    <div id="user-tools" class="uf-user-menu-wrap">
+      {% with display_name="Admin" %}
+        <button type="button" id="uf-admin-menu-btn" class="uf-avatar-pill" aria-expanded="false">
+          <span class="uf-avatar-circle">{{ display_name|slice:":1"|upper }}</span>
+          <span class="uf-avatar-name">{{ display_name }}</span>
+          <svg class="uf-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+          </svg>
+        </button>
+
+        <div id="uf-admin-dropdown" class="uf-dropdown hidden">
+          <div class="uf-dropdown-head">
+            <strong>Admin</strong>
+            <span>Staff Administrator</span>
+          </div>
+          <a href="{% url 'home' %}" class="uf-dropdown-item">View Public Portal</a>
+          {% if user.has_usable_password %}
+            <a href="{% url 'admin:password_change' %}" class="uf-dropdown-item">Change Password</a>
+          {% endif %}
+          <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="uf-dropdown-item uf-dropdown-danger">Log out</button>
+          </form>
+        </div>
+      {% endwith %}
+    </div>
+
+    <script>
+      (function () {
+        var btn = document.getElementById('uf-admin-menu-btn');
+        var menu = document.getElementById('uf-admin-dropdown');
+        if (!btn || !menu) return;
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          menu.classList.toggle('hidden');
+        });
+        document.addEventListener('click', function (e) {
+          if (!menu.contains(e.target) && e.target !== btn) {
+            menu.classList.add('hidden');
+          }
+        });
+      })();
+    </script>
+  {% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}    
