@@ -5,22 +5,24 @@
 {% block content %}
 <div class="space-y-6">
 
-  <!-- Compact Header Strip -->
-  <div class="banner px-6 py-6 sm:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+  <!-- Compact Header Strip (Dark indigo gradient so subtitle, date pill & button pop clearly) -->
+  <div class="banner rounded-3xl bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-950 text-white px-6 py-6 sm:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-md">
     <div>
       <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400">Student Activity Hub</span>
-      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-0.5">
         Welcome back, {{ user.first_name|default:user.username|title }}
       </h1>
-      <p class="text-sm text-indigo-200 mt-1">Track your reported items, incoming claims, and approved recoveries.</p>
+      <p class="text-sm text-indigo-100 mt-1">Track your reported items, incoming claims, and approved recoveries.</p>
     </div>
 
     <div class="flex items-center gap-3 shrink-0">
-      <span class="hidden md:inline-block rounded-full bg-white/10 px-4 py-2 text-xs font-semibold text-indigo-100">
+      <span class="hidden md:inline-flex items-center rounded-full bg-white/10 border border-white/15 px-4 py-2 text-xs font-semibold text-indigo-100">
         {{ today|date:"l, F j, Y" }}
       </span>
-      <a href="{% url 'item_create' %}" class="btn btn-amber">
-        {% icon 'plus' 'w-4 h-4' %} New item
+      <a href="{% url 'item_create' %}"
+         class="btn btn-amber inline-flex items-center justify-center gap-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold text-sm px-5 py-2.5 shadow-xs transition-colors">
+        {% icon 'plus' 'w-4 h-4' %}
+        <span>New item</span>
       </a>
     </div>
   </div>
@@ -28,36 +30,36 @@
   <!-- 4 Clickable KPI Stat Cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
     <button type="button" onclick="focusSection('sec-posts')"
-            class="card p-5 border-l-4 border-l-indigo-600 text-left hover:-translate-y-0.5 hover:shadow-md hover:border-indigo-400 dark:hover:border-indigo-500 transition cursor-pointer group">
+            class="card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-l-indigo-600 p-5 shadow-xs text-left hover:-translate-y-0.5 hover:shadow-md hover:border-indigo-400 dark:hover:border-indigo-500 transition cursor-pointer group">
       <div class="flex items-center justify-between">
-        <span class="label-xs">Open Posts</span>
+        <span class="label-xs text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Open Posts</span>
         <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 opacity-0 group-hover:opacity-100 transition">View &rarr;</span>
       </div>
       <p class="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">{{ open_count }}</p>
     </button>
 
     <button type="button" onclick="focusSection('sec-attention')"
-            class="card p-5 border-l-4 border-l-amber-400 text-left hover:-translate-y-0.5 hover:shadow-md hover:border-amber-400 dark:hover:border-amber-500 transition cursor-pointer group">
+            class="card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-l-amber-400 p-5 shadow-xs text-left hover:-translate-y-0.5 hover:shadow-md hover:border-amber-400 dark:hover:border-amber-500 transition cursor-pointer group">
       <div class="flex items-center justify-between">
-        <span class="label-xs">Pending Responses</span>
+        <span class="label-xs text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pending Responses</span>
         <span class="text-xs font-bold text-amber-600 dark:text-amber-400 opacity-0 group-hover:opacity-100 transition">View &rarr;</span>
       </div>
       <p class="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">{{ pending_incoming.count }}</p>
     </button>
 
     <button type="button" onclick="focusSection('sec-claims')"
-            class="card p-5 border-l-4 border-l-emerald-500 text-left hover:-translate-y-0.5 hover:shadow-md hover:border-emerald-400 dark:hover:border-emerald-500 transition cursor-pointer group">
+            class="card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-l-emerald-500 p-5 shadow-xs text-left hover:-translate-y-0.5 hover:shadow-md hover:border-emerald-400 dark:hover:border-emerald-500 transition cursor-pointer group">
       <div class="flex items-center justify-between">
-        <span class="label-xs">My Claims &amp; Reports</span>
+        <span class="label-xs text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">My Claims &amp; Reports</span>
         <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 opacity-0 group-hover:opacity-100 transition">View &rarr;</span>
       </div>
       <p class="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">{{ my_claims.count }}</p>
     </button>
 
     <button type="button" onclick="openReunitedModal()"
-            class="card p-5 border-l-4 border-l-sky-500 text-left hover:-translate-y-0.5 hover:shadow-md hover:border-sky-400 dark:hover:border-sky-500 transition cursor-pointer group">
+            class="card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-l-sky-500 p-5 shadow-xs text-left hover:-translate-y-0.5 hover:shadow-md hover:border-sky-400 dark:hover:border-sky-500 transition cursor-pointer group">
       <div class="flex items-center justify-between">
-        <span class="label-xs">Items Reunited</span>
+        <span class="label-xs text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Items Reunited</span>
         <span class="text-xs font-bold text-sky-600 dark:text-sky-400 opacity-0 group-hover:opacity-100 transition">View &rarr;</span>
       </div>
       <p class="text-3xl font-extrabold text-slate-900 dark:text-white mt-2">{{ reunited_count }}</p>
@@ -71,7 +73,7 @@
     <div class="space-y-6">
 
       <!-- Needs your attention -->
-      <section id="sec-attention" class="card p-6 scroll-mt-24 transition-all duration-300">
+      <section id="sec-attention" class="card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-xs scroll-mt-24 transition-all duration-300">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Needs your attention</h2>
           {% if pending_incoming %}
@@ -90,8 +92,8 @@
                     <a href="{{ claim.item.get_absolute_url }}" class="font-extrabold text-slate-900 dark:text-white hover:underline">
                       {{ claim.item.title }}
                     </a>
-                    <p class="text-xs muted mt-0.5">
-                      From <span class="font-bold text-slate-700 dark:text-slate-200">{{ claim.claimant.get_full_name|default:claim.claimant.username|title }}</span>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                      From <span class="font-bold text-slate-800 dark:text-slate-200">{{ claim.claimant.get_full_name|default:claim.claimant.username|title }}</span>
                       &bull; {{ claim.submitted_at|timesince }} ago
                     </p>
                   </div>
@@ -103,19 +105,23 @@
                   <form method="post" action="{% url 'claim_decision' claim.pk 'approve' %}">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{% url 'dashboard' %}">
-                    <button type="submit" class="btn btn-primary !py-1.5 !px-4 text-xs">Approve &amp; Share Contact</button>
+                    <button type="submit" class="btn btn-primary inline-flex items-center rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-4 text-xs transition-colors cursor-pointer">
+                      Approve &amp; Share Contact
+                    </button>
                   </form>
                   <form method="post" action="{% url 'claim_decision' claim.pk 'reject' %}">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{% url 'dashboard' %}">
-                    <button type="submit" class="btn btn-outline !py-1.5 !px-3.5 text-xs">Decline</button>
+                    <button type="submit" class="btn btn-outline inline-flex items-center rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold py-1.5 px-3.5 text-xs transition-colors cursor-pointer">
+                      Decline
+                    </button>
                   </form>
                 </div>
               </div>
             {% endfor %}
           </div>
         {% else %}
-          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 px-4 py-3.5 flex items-center gap-2.5 text-sm muted">
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 px-4 py-3.5 flex items-center gap-2.5 text-sm text-slate-600 dark:text-slate-300">
             <span class="text-emerald-600 dark:text-emerald-400 font-bold">&#10003;</span>
             <span>All caught up. No pending requests need review.</span>
           </div>
@@ -123,7 +129,7 @@
       </section>
 
       <!-- My posts -->
-      <section id="sec-posts" class="card p-6 scroll-mt-24 transition-all duration-300">
+      <section id="sec-posts" class="card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-xs scroll-mt-24 transition-all duration-300">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">My posts ({{ my_items.count }})</h2>
           <a href="{% url 'item_create' %}" class="text-xs font-extrabold text-indigo-600 dark:text-amber-400 hover:underline">+ New post</a>
@@ -145,14 +151,16 @@
                       {% if item.status == 'CLAIMED' %}Reunited{% else %}{{ item.get_item_type_display }}{% endif %}
                     </span>
                   </div>
-                  <p class="text-xs muted mt-1">{{ item.location }} &bull; {{ item.created_at|date:"M j, Y" }}</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ item.location }} &bull; {{ item.created_at|date:"M j, Y" }}</p>
                 </div>
-                <a href="{{ item.get_absolute_url }}" class="btn btn-outline !py-1.5 !px-3.5 text-xs">View</a>
+                <a href="{{ item.get_absolute_url }}" class="btn btn-outline inline-flex items-center rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold py-1.5 px-3.5 text-xs transition-colors">
+                  View
+                </a>
               </div>
             {% endfor %}
           </div>
         {% else %}
-          <p class="text-sm muted">You haven't posted any items yet.</p>
+          <p class="text-sm text-slate-600 dark:text-slate-400">You haven't posted any items yet.</p>
         {% endif %}
       </section>
 
@@ -162,7 +170,7 @@
     <div class="space-y-6">
 
       <!-- My claims & found reports -->
-      <section id="sec-claims" class="card p-6 scroll-mt-24 transition-all duration-300">
+      <section id="sec-claims" class="card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-xs scroll-mt-24 transition-all duration-300">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">My claims &amp; found reports ({{ my_claims.count }})</h2>
           <a href="{% url 'home' %}" class="text-xs font-extrabold text-indigo-600 dark:text-amber-400 hover:underline">Browse feed</a>
@@ -177,7 +185,7 @@
                     <a href="{{ claim.item.get_absolute_url }}" class="font-extrabold text-slate-900 dark:text-white hover:underline">
                       {{ claim.item.title }}
                     </a>
-                    <p class="text-xs muted mt-0.5">
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       {% if claim.item.item_type == 'LOST' %}Found report sent to owner{% else %}Ownership claim sent to finder{% endif %}
                     </p>
                   </div>
@@ -199,12 +207,12 @@
             {% endfor %}
           </div>
         {% else %}
-          <p class="text-sm muted">You haven't submitted any claims or found reports yet.</p>
+          <p class="text-sm text-slate-600 dark:text-slate-400">You haven't submitted any claims or found reports yet.</p>
         {% endif %}
       </section>
 
       <!-- Recent decisions -->
-      <section class="card p-6">
+      <section class="card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
         <h2 class="text-lg font-extrabold text-slate-900 dark:text-white mb-4">Recent decisions</h2>
 
         {% if reviewed_incoming %}
@@ -213,7 +221,7 @@
               <div class="rounded-xl border border-slate-200/80 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-3 text-sm">
                 <div>
                   <span class="font-bold text-slate-900 dark:text-white">{{ claim.item.title }}</span>
-                  <span class="muted text-xs block">Applicant: {{ claim.claimant.get_full_name|default:claim.claimant.username|title }}</span>
+                  <span class="text-slate-500 dark:text-slate-400 text-xs block">Applicant: {{ claim.claimant.get_full_name|default:claim.claimant.username|title }}</span>
                 </div>
                 <span class="rounded-full px-2.5 py-0.5 text-xs font-extrabold
                   {% if claim.status == 'APPROVED' %}bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300
@@ -224,7 +232,7 @@
             {% endfor %}
           </div>
         {% else %}
-          <p class="text-sm muted">No requests reviewed yet.</p>
+          <p class="text-sm text-slate-600 dark:text-slate-400">No requests reviewed yet.</p>
         {% endif %}
       </section>
 
@@ -237,11 +245,11 @@
 <!-- Reunited Items Modal (Opens when clicking "Items Reunited" KPI card) -->
 <div id="reunited-modal" onclick="if (event.target === this) closeReunitedModal()"
      class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-  <div class="card w-full max-w-lg rounded-3xl p-6 sm:p-7 shadow-2xl">
+  <div class="card rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-full max-w-lg p-6 sm:p-7 shadow-2xl">
     <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
       <div>
         <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Items Reunited ({{ reunited_count }})</h3>
-        <p class="text-xs muted mt-0.5">Items you posted or helped return through approved claims.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Items you posted or helped return through approved claims.</p>
       </div>
       <button type="button" onclick="closeReunitedModal()"
               class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer">
@@ -255,9 +263,9 @@
           <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-between gap-3">
             <div>
               <span class="font-extrabold text-slate-900 dark:text-white block">{{ item.title }}</span>
-              <span class="text-xs muted">Your post &bull; {{ item.location }}</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">Your post &bull; {{ item.location }}</span>
             </div>
-            <a href="{{ item.get_absolute_url }}" class="btn btn-outline !py-1.5 !px-3.5 text-xs">View Item</a>
+            <a href="{{ item.get_absolute_url }}" class="btn btn-outline inline-flex items-center rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-bold py-1.5 px-3.5 text-xs">View Item</a>
           </div>
         {% endif %}
       {% endfor %}
@@ -271,13 +279,13 @@
                 Approved recovery &bull; Contact: {{ claim.item.posted_by.profile.contact|default:claim.item.posted_by.email }}
               </span>
             </div>
-            <a href="{{ claim.item.get_absolute_url }}" class="btn btn-primary !py-1.5 !px-3.5 text-xs">View Item</a>
+            <a href="{{ claim.item.get_absolute_url }}" class="btn btn-primary inline-flex items-center rounded-full bg-indigo-600 text-white font-bold py-1.5 px-3.5 text-xs">View Item</a>
           </div>
         {% endif %}
       {% endfor %}
 
       {% if reunited_count == 0 %}
-        <p class="text-sm muted py-4 text-center">No reunited items yet.</p>
+        <p class="text-sm text-slate-500 dark:text-slate-400 py-4 text-center">No reunited items yet.</p>
       {% endif %}
     </div>
 
@@ -285,7 +293,7 @@
       <a href="{% url 'home' %}?tab=claimed" class="text-xs font-extrabold text-indigo-600 dark:text-amber-400 hover:underline">
         View all campus reunited items &rarr;
       </a>
-      <button type="button" onclick="closeReunitedModal()" class="btn btn-outline !py-2 !px-4 text-xs">Close</button>
+      <button type="button" onclick="closeReunitedModal()" class="btn btn-outline inline-flex items-center rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-bold py-2 px-4 text-xs cursor-pointer">Close</button>
     </div>
   </div>
 </div>
