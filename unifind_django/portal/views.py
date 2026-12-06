@@ -14,6 +14,7 @@ from .forms import ClaimForm, ItemForm, RoleLoginForm, StudentPasswordResetForm,
 from .models import ClaimRequest, Item
 
 
+@login_required
 def home(request):
     tab = request.GET.get('tab', 'all')
     q = request.GET.get('q', '').strip()
@@ -140,6 +141,7 @@ def item_create(request):
     return render(request, 'item_form.html', {'form': form, 'is_edit': False})
 
 
+@login_required
 def item_detail(request, pk):
     item = get_object_or_404(Item.objects.select_related('posted_by', 'posted_by__profile'), pk=pk)
     is_owner = request.user.is_authenticated and item.posted_by_id == request.user.id
