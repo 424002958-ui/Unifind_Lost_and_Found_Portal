@@ -1,7 +1,7 @@
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 
-from . import views
+from . import api_views, views
 
 urlpatterns = [
     path('', views.home, name='home'),
@@ -16,4 +16,9 @@ urlpatterns = [
     path('items/<int:pk>/delete/', views.item_delete, name='item_delete'),
     path('items/<int:pk>/resolve/', views.item_resolve, name='item_resolve'),
     path('claims/<int:pk>/<str:decision>/', views.claim_decision, name='claim_decision'),
+
+    # API Endpoints for Tkinter Admin Dashboard
+    path('api/admin/login/', api_views.api_admin_login, name='api_admin_login'),
+    path('api/items/', api_views.api_items_list, name='api_items_list'),
+    path('api/items/<int:pk>/', api_views.api_item_detail, name='api_item_detail'),
 ]

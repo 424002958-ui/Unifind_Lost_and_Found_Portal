@@ -132,6 +132,8 @@ def item_create(request):
     if request.method == 'POST' and form.is_valid():
         item = form.save(commit=False)
         item.posted_by = request.user
+        if not getattr(item, 'date_occurred', None):
+            item.date_occurred = date.today()
         item.save()
         messages.success(request, 'Your post is now live.')
         return redirect(item.get_absolute_url())
@@ -185,7 +187,10 @@ def item_edit(request, pk):
         return HttpResponseForbidden('Not allowed.')
     form = ItemForm(request.POST or None, request.FILES or None, instance=item)
     if request.method == 'POST' and form.is_valid():
-        form.save()
+        updated_item = form.save(commit=False)
+        if not getattr(updated_item, 'date_occurred', None):
+            updated_item.date_occurred = date.today()
+        updated_item.save()
         messages.success(request, 'Post updated.')
         return redirect(item.get_absolute_url())
     return render(request, 'item_form.html', {'form': form, 'item': item, 'is_edit': True})
