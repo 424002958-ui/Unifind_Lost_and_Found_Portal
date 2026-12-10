@@ -156,7 +156,7 @@ class ClaimForm(forms.ModelForm):
         }
 
     def __init__(self, *args, item=None, **kwargs):
-        super().__init__(*args, item=item, **kwargs)
+        super().__init__(*args, **kwargs)
         if item and item.item_type == Item.ItemType.LOST:
             self.fields['verification_answer'].label = 'Where and when did you find this item?'
         else:
